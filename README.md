@@ -130,7 +130,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 
 ### 二级：会话里自己收
 
-在主人给的上限之内，会话里的 agent 可以用 `steward_toolset` 工具把用不着的工具收起来、
+在主人给的上限之内，会话里的 agent 可以用 `tool_scope` 工具把用不着的工具收起来、
 把要用的放回来——**只能做减法，越不过主人的规则**。被主人规则挡住的名字放不回来，
 工具会如实告诉它「放不回来」。
 
@@ -159,12 +159,20 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 `~/.dsh/steward-probe.log`，每个新会话一行判决：
 
 ```
-[steward] policy applied ["qq_send","memory_search"] to /home/me/code
-[steward] REFUSED: would hide 18 of 21 tools in /home/me/other
+[tool-scope] policy applied ["qq_send","memory_search"] to /home/me/code
+[tool-scope] REFUSED: would hide 18 of 21 tools in /home/me/other
 ```
 
 真的藏了东西的判决**一直记**；`verbose: false` 只是不再记「这个会话什么都没藏」那种行。
 判断「规则到底生没生效」看这个文件，比看界面准。
+
+## 名字上的一点混乱（说明）
+
+插件的包名是 `dsh-tool-scope`，但内部还留着几个 `steward` 字样：状态文件 `~/.dsh/steward.json`、
+日志 `~/.dsh/steward-probe.log`、接口前缀 `/api/steward`。
+
+不是漏改，是刻意留的：状态文件一改，已经配好的规则就丢了；接口前缀一改，外面写好的脚本就断了。
+面向人的名字（包名、设置页那一栏、agent 能看见的工具名 `tool_scope`）都已经是新的了。
 
 ## 已知限制
 
@@ -181,7 +189,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 ## 开发
 
 ```
-lib/index.js        host 侧：拦 agent/created、算规则、调 restrict、注册 steward_toolset
+lib/index.js        host 侧：拦 agent/created、算规则、调 restrict、注册 tool_scope
 lib/store.js        规则与分组的存取（~/.dsh/steward.json）+ 归一化
 lib/capabilities.js 能力面板的探活（port / http / path）
 lib/api.js          /api/steward/state、/api/steward/save
