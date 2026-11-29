@@ -111,6 +111,9 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 
 ### 分组：一组工具一个名字
 
+出厂**没有任何分组**——别人装的插件跟你不一样，预设一堆组只会让人以为插件在乱猜。
+下面只是写法示例，自己按实际装的插件归：
+
 插件管的是**工具**，不是插件——一个插件可以注册十几个工具（比如远程会话插件就注册了
 `remote_list_hosts`、`remote_read_session`、`remote_upload_file` 等十三个）。逐个勾太啰嗦，
 所以有「分组」：
@@ -153,6 +156,10 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 ```
 
 留空就是面板上不显示这一块——它不会去猜你装了什么。
+
+点「刷新」时还会顺手探一圈常见本地服务（OneBot 3000/3001、ComfyUI 8188、Ollama 11434、转写 8801 等），
+把**活着但还没写进配置**的列在下面，提示你去 `capabilities` 里加。它只报告，不替你写配置——
+端口上跑的不一定是我们猜的那个东西。
 
 ## 日志
 
