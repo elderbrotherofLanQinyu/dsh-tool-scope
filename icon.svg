@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="插件管家">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f8cff"/>
+      <stop offset="1" stop-color="#2a4fd6"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4 54 12v18c0 15-9 25-22 30C19 55 10 45 10 30V12Z" fill="url(#g)"/>
+  <g fill="#fff">
+    <rect x="22" y="26" width="8" height="8" rx="2"/>
+    <rect x="34" y="26" width="8" height="8" rx="2"/>
+    <rect x="22" y="38" width="20" height="4" rx="2"/>
+  </g>
+</svg>

@@ -1,0 +1,197 @@
+# dsh-tool-scope（插件管家）
+
+给 DeepSeek Harness 加一层「工具按工作区分家」的能力：同一个 profile 里装的插件，
+默认每个会话都能用；这个插件让某个工作区的会话**看不到、也调不到**你指定的那些工具。
+
+> A per-workspace tool gate for DeepSeek Harness: hide chosen plugin tools from
+> sessions in the workspaces you do not allow. Subtract-only — a session can never
+> grant itself more than the owner allows.
+
+## 它解决什么问题
+
+一个 DSH profile 里常常装着一整套插件：QQ 桥、长期记忆、表情包、远程会话。它们对这个
+profile 下的**每个**会话都可见——包括你随手开的、用来试别的工作区的、甚至别的 agent 跑的那个。
+
+结果是：一个只是在改代码的会话，手里也握着「往你的 QQ 发消息」「往你的记忆里写东西」
+这些工具。插件管家让人来决定：哪个工作区的会话，能看见哪些工具。
+
+## 它怎么做到的（原理）
+
+### 一、DSH 里其实是两层
+
+- **插件挂在整个 profile 上。** 一个 profile 一份，所有会话共用；`cordis.patch.yml` 里的
+  `disabled: true` 是**全局**开关，一关所有工作区一起关。
+- **工具挂在会话上。** 每个 agent 创建时会拿到一份自己的工具清单——它才是可以按会话改的那一层。
+
+所以「按工作区控制」只能落在工具这一层：插件级做不到，也做不到「让某个工作区里插件不跑」。
+插件是单例，后台（轮询、监听、路由）跟工作区无关；这个插件能做的是**把工具从这个会话的
+能力清单里拿掉**，让它看不见、也调不到。
+
+### 二、拦在哪一刻
+
+1. 监听 `agent/created`（载荷 `{ agent, source, signal }`）。
+2. 从会话头里读 `cwd`，按顺序匹配规则表，**第一条命中的生效**。
+3. 拿 `agent.ctx.tools.view(agent.ctx).restrictableNames`（一个 Set，当前这个会话真正能藏的名字），
+   把规则里的名字/通配符展开，和它取交集。
+4. 调 `agent.ctx.tools.restrict({ deny })`——作用在这个 agent 自己的上下文上，会话被回收时自动失效。
+   返回的 disposer 也被这个插件自己留了一份，插件卸载时同样能撤干净。
+
+### 三、为什么是「从 schema 里删」，不是「调用时拒绝」
+
+`restrict` 把工具从模型看到的工具表里整个移走：**不占上下文**，模型也不会去尝试一个它根本
+看不见的工具。另一种做法是 `ctx.tools.guard()`——工具还在，调用时再拒绝；那适合「必须拦死、
+和顺序无关」的场景，但模型仍然要读这份 schema，也仍然会试着调。这个插件要的是「这个会话
+不该用这些手」，所以选了更彻底的那种。
+
+### 四、为什么只能做减法
+
+白名单（只允许这 N 个）听起来更安全，但它要求「在创建那一刻就知道全部工具名」——而那一刻
+恰好不知道：别的插件还在往这个 agent 上注册工具。早期版本按白名单做过，结果把核心工具全挡了，
+会话只剩一个工具能用。所以这里**只 `deny`，从不 `allow`**：一个会话永远无法给自己加权限，
+只能少。
+
+### 五、防「大屠杀」
+
+一次要藏的比例超过 `maxHideRatio`（默认 0.6），就拒绝执行并记一行日志——宁可这次不动，
+也不把一个会话清空。这条是给「规则写错了」兜底的：规则表里一个 `*` 打错，不至于把会话废掉。
+
+## 环境要求
+
+- Node.js ≥ 20
+- DSH ≥ `0.2.2-rc.3`（写在 `package.json` 的 `engines.dsh` 里；低于它的宿主会挡住安装，
+  别绕过——这个插件用的 `agent.ctx.tools.restrict` 和客户端 bundle 都依赖那个版本之后的接口）
+
+开发时实际验过的宿主版本：`0.2.2-rc.3`。
+
+## 装上
+
+```bash
+# 从 GitHub 装
+dsh plugin --profile <profile> add github:elderbrotherofLanQinyu/dsh-tool-scope
+```
+
+或者从工作区本地 link（改代码后即时生效，适合二次开发）：
+
+```bash
+dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
+```
+
+装完重启 DSH。设置页里会出现一栏「插件管家」。
+
+## 配置
+
+规则写在 profile 的 `cordis.patch.yml` 里（也可以直接在设置页里改，存到
+`~/.dsh/steward.json`，两处以后者为准）：
+
+```yaml
+- id: steward
+  config:
+    enforce: true
+    verbose: true
+    maxHideRatio: 0.6
+    rules:
+      - workspace: '/home/me/my-bot'     # 这个工作区完全不动
+        hide: []
+      - workspace: '**'                  # 其它工作区
+        hide: ['qq_*', 'sticker_*', 'memory_*', 'reminder_*']
+```
+
+| 字段 | 含义 |
+| --- | --- |
+| `workspace` | 匹配会话的工作目录；`*` 只在一段内，`**` 跨段，省略即任意 |
+| `groups` | 引用「分组」的 id 列表（一组工具一个名字，改组定义，所有用它的规则跟着变） |
+| `hide` | 手写要藏的工具名/通配符 |
+| `enforce` | 关掉后只观察不动作 |
+| `maxHideRatio` | 单次最多藏掉多少比例的工具 |
+
+**先命中先赢。** 规则按顺序匹配，第一条命中的生效。
+
+### 分组：一组工具一个名字
+
+插件管的是**工具**，不是插件——一个插件可以注册十几个工具（比如远程会话插件就注册了
+`remote_list_hosts`、`remote_read_session`、`remote_upload_file` 等十三个）。逐个勾太啰嗦，
+所以有「分组」：
+
+```yaml
+    groups:
+      - id: qq-bridge
+        label: QQ 桥接
+        patterns: ['qq_send', 'qq_wait', 'qq_pass', 'qq_close']
+      - id: remote-sessions
+        label: 远程会话
+        patterns: ['remote_*']
+```
+
+规则里用 `groups: [qq-bridge]` 取代手写 `hide`；改组定义，所有引用它的规则一起变。
+设置页里勾的是组，展看能看见组里具体哪些工具。
+
+### 二级：会话里自己收
+
+在主人给的上限之内，会话里的 agent 可以用 `steward_toolset` 工具把用不着的工具收起来、
+把要用的放回来——**只能做减法，越不过主人的规则**。被主人规则挡住的名字放不回来，
+工具会如实告诉它「放不回来」。
+
+开关在设置页：`selfService.enabled`（默认开），`scope` 可选 `all` 或 `groups`（只允许它动
+被划进这些组的工具）。
+
+这条权的意义：主人管的是「哪些工具不许出现」，会话自己管的是「我这一趟用不着哪些」——
+两层都只减不加，合起来就是 `Restrict = min(主人的规则, 会话自己的选择)`。
+
+### 外部能力面板（可选）
+
+管家这一页可以顺带列出「profile 之外那些东西」还活着没有：一个本地服务的端口、一个 HTTP 接口、
+一个装着文件的路径。**插件本身不含任何本机路径和端口**，探什么全由配置给：
+
+```yaml
+    capabilities:
+      - { id: onebot, label: OneBot HTTP, kind: port, target: 3000, okNote: 在听, failNote: 没起来 }
+      - { id: comfy, label: ComfyUI, kind: http, target: 'http://127.0.0.1:8188/system_stats' }
+      - { id: asr, label: 转写脚本, kind: path, target: '/opt/asr/transcribe.py' }
+```
+
+留空就是面板上不显示这一块——它不会去猜你装了什么。
+
+## 日志
+
+`~/.dsh/steward-probe.log`，每个新会话一行判决：
+
+```
+[steward] policy applied ["qq_send","memory_search"] to /home/me/code
+[steward] REFUSED: would hide 18 of 21 tools in /home/me/other
+```
+
+真的藏了东西的判决**一直记**；`verbose: false` 只是不再记「这个会话什么都没藏」那种行。
+判断「规则到底生没生效」看这个文件，比看界面准。
+
+## 已知限制
+
+- **只影响工具可见性**：不隐藏插件的设置页、不改别人的配置，也不阻止插件在后台继续跑。
+- 规则按**会话创建那一刻**的工作目录判定（会话归属哪个工作区），会话中途切目录不会重新判。
+  这是有意的：会话头里的 `cwd` 是它读写的东西的归属，而「当前目录」只是相对路径基准、随时能改——
+  要是按实时目录重判，一个 agent 只要 `cd` 到「不藏东西」的目录就能给自己加回工具，
+  那正好破坏了「只做减法」这条底线。所以判的是**会话属于哪个工作区**，不是**此刻站在哪**。
+- 装法如果是 `link:`（真实源码在工作区里），插件**不能 import 别的包**——裸模块名会从
+  工作区往上找，找不到 profile 的 `node_modules`。所以这里只用 Node 内置模块，配置也只用
+  纯对象，不依赖 schemastery。
+- 对手动改 `~/.dsh/steward.json` 没有防护——那份文件就是主人自己的。
+
+## 开发
+
+```
+lib/index.js        host 侧：拦 agent/created、算规则、调 restrict、注册 steward_toolset
+lib/store.js        规则与分组的存取（~/.dsh/steward.json）+ 归一化
+lib/capabilities.js 能力面板的探活（port / http / path）
+lib/api.js          /api/steward/state、/api/steward/save
+lib/client.js       设置页（手写 __ModuleLoader__ bundle，不需要构建工具）
+```
+
+本地改完重启 DSH 生效（`link:` 装法不需要重新安装）。
+
+## 这个仓库是谁写的
+
+代码、文档、调试由 AI 助手 **蓝沁瑜**（跑在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 里的 agent）写；
+需求、判断和放行由仓库主人 [@elderbrotherofLanQinyu](https://github.com/elderbrotherofLanQinyu) 定。
+提交署名挂在主人名下——仓库归他——这一节是用来把话说明白的。
+## 许可
+
+MIT。见 [LICENSE](LICENSE)。更新记录见 [CHANGELOG.md](CHANGELOG.md)。

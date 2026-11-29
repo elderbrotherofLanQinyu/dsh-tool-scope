@@ -1,0 +1,23 @@
+# 插件管家的 bundle 补丁层：把本插件作为一行插进 profile。
+# 下面这份是「默认值」示例：规则按你的工作区改，别照抄。
+- insert:
+    - id: steward
+      name: dsh-tool-scope
+      config:
+        enforce: true
+        verbose: true
+        # 一次要藏掉的比例超过它，就拒绝执行（防把会话清空）。
+        maxHideRatio: 0.6
+        # 外部能力面板探什么，全由这里决定；留空 = 面板不显示这一块。
+        # 例子：
+        # capabilities:
+        #   - { id: onebot, label: OneBot HTTP, kind: port, target: 3000, okNote: 在听, failNote: 没起来 }
+        #   - { id: comfy, label: ComfyUI, kind: http, target: 'http://127.0.0.1:8188/system_stats' }
+        #   - { id: asr, label: 转写脚本, kind: path, target: '/opt/asr/transcribe.py' }
+        rules:
+          # 某个工作区不藏任何东西（hide 为空 = 完全不动）：
+          # - workspace: '/home/me/my-bot'
+          #   hide: []
+          # 其余工作区：这些工具一律不可见。
+          - workspace: '**'
+            hide: ['qq_*', 'sticker_*', 'memory_*', 'reminder_*']
