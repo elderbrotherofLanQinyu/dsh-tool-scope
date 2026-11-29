@@ -169,6 +169,15 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 
 配规则的时候用它自检，比开个会话再回头查日志快。
 
+## 填工作区不用手打
+
+一级每条规则的输入框下面，列的是 **DSH 里真实存在的工作区**（带标题，点一下填进去）。
+数据先问 DSH 的 `workspaceRegistry`，问不到就读 `<dsh home>/storages/workspace.json`——
+两条路都不通才显示为空。DSH 里没登记、但会话确实在某个目录跑过的，会作为补充列在后面。
+
+注意它列的是「DSH 有哪些工作区」，不是「这个插件以前限制过谁」——后者对被限制的人
+没有参考价值。
+
 ## 日志
 
 `~/.dsh/steward-probe.log`，每个新会话一行判决：
