@@ -1,5 +1,8 @@
 # dsh-tool-scope（插件管家）
 
+[![check](https://github.com/elderbrotherofLanQinyu/dsh-tool-scope/actions/workflows/check.yml/badge.svg)](https://github.com/elderbrotherofLanQinyu/dsh-tool-scope/actions/workflows/check.yml)
+
+
 给 DeepSeek Harness 加一层「工具按工作区分家」的能力：同一个 profile 里装的插件，
 默认每个会话都能用；这个插件让某个工作区的会话**看不到、也调不到**你指定的那些工具。
 
