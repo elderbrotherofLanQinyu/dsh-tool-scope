@@ -21,8 +21,7 @@
     "README.md",
     "LICENSE",
     "CHANGELOG.md",
-    "assets",
-    "screenshots.json"
+    "assets"
   ],
   "keywords": [
     "dsh",
