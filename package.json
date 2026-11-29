@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-scope",
-  "version": "0.10.8",
+  "version": "0.10.9",
   "description": "Per-workspace tool gate for DeepSeek Harness: hide chosen plugin tools from sessions in the workspaces you do not allow. Subtract-only. · 按工作区决定哪些插件工具对哪个会话可见，只做减法。",
   "license": "MIT",
   "author": "LanQinyu",
