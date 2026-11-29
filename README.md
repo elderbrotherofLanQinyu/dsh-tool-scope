@@ -61,25 +61,36 @@ profile 下的**每个**会话都可见——包括你随手开的、用来试�
 ## 环境要求
 
 - Node.js ≥ 20
-- DSH ≥ `0.2.2-rc.3`（写在 `package.json` 的 `engines.dsh` 里；低于它的宿主会挡住安装，
-  别绕过——这个插件用的 `agent.ctx.tools.restrict` 和客户端 bundle 都依赖那个版本之后的接口）
+- DSH ≥ `0.2.2-rc.5`（写在 `package.json` 的 `engines.dsh` 里；低于它的宿主会挡住安装，
+  别绕过——这个插件用的 `agent.ctx.tools.restrict` / `ctx.tools.view` 和客户端 bundle 都依赖那一版之后的接口）
 
-开发时实际验过的宿主版本：`0.2.2-rc.3`。
+开发时实际验过的宿主版本：`0.2.2-rc.5`（只验了这一版，所以门槛就定在它，不往更低报）。
 
 ## 装上
 
+**方式一：在界面里装（Desktop / Web 都行，不需要命令行）**
+
 ```bash
-# 从 GitHub 装
-dsh plugin --profile <profile> add github:elderbrotherofLanQinyu/dsh-tool-scope
+git clone https://github.com/elderbrotherofLanQinyu/dsh-tool-scope
 ```
 
-或者从工作区本地 link（改代码后即时生效，适合二次开发）：
+然后侧边栏「插件」→「添加插件」→ 选这个目录 → 装完重启 DSH。
+设置页里会出现一栏「插件管家」。
+
+**方式二：命令行（装了 `dsh` 命令行工具时）**
 
 ```bash
+# 从 GitHub 装（会先按 engines.dsh 检查你的 DSH 版本）
+dsh plugin --profile <profile> add github:elderbrotherofLanQinyu/dsh-tool-scope
+
+# 或者本地 link（改代码后即时生效，适合二次开发）
 dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 ```
 
-装完重启 DSH。设置页里会出现一栏「插件管家」。
+装完重启 DSH。
+
+> 命令行装法里 spec 的写法跟 `pnpm add` 一致：`github:owner/repo`、`https://…` 的 git 地址、
+> 本地绝对路径都认。界面装法只吃本地目录，所以先 clone。
 
 ## 配置
 
@@ -216,11 +227,12 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-scope
 lib/index.js        host 侧：拦 agent/created、算规则、调 restrict、注册 tool_scope
 lib/store.js        规则与分组的存取（~/.dsh/steward.json）+ 归一化
 lib/capabilities.js 能力面板的探活（port / http / path）
-lib/api.js          /api/steward/state、/api/steward/save
+lib/api.js          /api/steward/state、save、workspaces、tools
 lib/client.js       设置页（手写 __ModuleLoader__ bundle，不需要构建工具）
 ```
 
-本地改完重启 DSH 生效（`link:` 装法不需要重新安装）。
+本地改完：宿主侧用插件管理关一次再开（或重启 DSH）就会重新加载；设置页那半边刷新页面即可。
+`link:` 装法不需要重新安装。
 
 ## 这个仓库是谁写的
 
