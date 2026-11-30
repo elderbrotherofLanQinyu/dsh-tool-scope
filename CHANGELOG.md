@@ -2,6 +2,21 @@
 
 本文件从**第一个公开版本**开始记。此前的开发是在一台机器上做的，没有对外发过版本，也不逐条留档。
 
+## 0.11.0 — 2026-12-01
+
+**改名：`dsh-tool-scope` → `dsh-tool-steward`，工具 `tool_scope` → `tool_steward`。**
+
+- 起因是想清楚了一件事：`scope` 是「作用域」，`tool-scope` 直译是「工具作用域」——
+  这是**机制**的名字，不是**角色**的名字。而中文里它一直叫「插件管家」，那两个名字不是一回事。
+- 三处一起改，跟着包名走的规矩没变：包名、日志前缀 `[tool-steward]`、agent 能看见的工具名。
+  **工具名从 `tool_scope` 改成 `tool_steward`**，跟 CHANGELOG 里 0.9 那段从 `steward_toolset`
+  改到 `tool_scope` 是同一条原则：面向人的名字必须一致。
+- 英文标题 `Tool Scope` → `Plugin Steward`；中文标题仍是「插件管家」。
+- 配置文件 `~/.dsh/steward.json`、设置页接口 `/api/steward/*`、规则里的 `id: steward` 都**没变**——
+  它们本来就叫 steward，是这次改名里唯一一开始就取对了的部分。
+- 升级注意：包名变了，装过旧包的要重装一次（`dsh plugin add dsh-tool-steward`）；
+  GitHub 旧地址会自动跳转到新仓库。
+
 ## 0.10.8 — 2026-11-30
 
 - **「从真实工具里挑」不会再是死按钮**。它的工具清单以前只活在内存里、要等第一个新会话才填上；
@@ -59,8 +74,8 @@
 
 ## 0.10.0 — 2026-11-30
 
-**改名收口**：agent 能看见的那个工具从 `steward_toolset` 改成 **`tool_scope`**，跟包名对上；
-日志前缀从 `[steward]` 改成 `[tool-scope]`。状态文件和接口前缀保持不动（见 README 的说明）。
+**改名收口**：agent 能看见的那个工具从 `steward_toolset` 改成 **`tool_steward`**，跟包名对上；
+日志前缀从 `[steward]` 改成 `[tool-steward]`。状态文件和接口前缀保持不动（见 README 的说明）。
 
 **设置页填工作区不用手打了**：插件会把见过的工作区（每次会话创建时的目录）记下来，
 输入框现在带下拉，直接选。

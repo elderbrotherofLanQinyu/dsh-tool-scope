@@ -4,7 +4,7 @@
 # 这样别人第一次装不会莫名其妙少了一堆工具。
 - insert:
     - id: steward
-      name: dsh-tool-scope
+      name: dsh-tool-steward
       config:
         enforce: true
         verbose: true
