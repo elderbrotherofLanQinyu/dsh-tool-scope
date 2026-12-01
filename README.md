@@ -209,6 +209,25 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 不是漏改，是刻意留的：状态文件一改，已经配好的规则就丢了；接口前缀一改，外面写好的脚本就断了。
 面向人的名字（包名、设置页那一栏、agent 能看见的工具名 `tool_steward`）都已经是新的了。
 
+## 设置页那两条路由，走宿主的准入校验
+
+`/api/steward/state` 和 `/api/steward/save` 以前是裸的：`webServer.register` 只把 handler 挂上去，
+Host/Origin 围栏和浏览器登录态都不看——宿主自己的 API 是在 `webserver/authorize` 那一层拦的。
+插件绕过它，等于谁连上端口谁就能读规则、改规则。
+
+现在每个请求先过一遍 `admissionOf()`：
+
+| 宿主 | 用哪个接口 | 判据 |
+|---|---|---|
+| 0.2.3 之前 | `connection.requestRejection(request)` | 返回状态码 = 拒，`undefined` = 放行 |
+| 0.2.3 起 | `connection.admit({method, headers, socket, url})` | `{rejection}` = 拒，`{peer}` = 放行 |
+
+校验自己抛异常时**返回 403**（fail closed），不当作放行——否则宿主的一个 bug 就变成了裸奔。
+没有 `connection` 服务的宿主退回旧行为（直接放行），这一条是为了在精简组合里还能用。
+
+出问题先看 `~/.dsh/steward-probe.log` 里的那一行：
+`[steward/api] admission: admit` 或 `… admission: requestRejection`——它告诉你这台宿主走的是哪一支。
+
 ## 已知限制
 
 - **只影响工具可见性**：不隐藏插件的设置页、不改别人的配置，也不阻止插件在后台继续跑。

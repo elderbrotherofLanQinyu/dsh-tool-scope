@@ -2,6 +2,23 @@
 
 本文件从**第一个公开版本**开始记。此前的开发是在一台机器上做的，没有对外发过版本，也不逐条留档。
 
+## 0.12.0 — 2026-12-01
+
+**路由接上宿主的准入校验**（回应 awesome-dsh-plugin 收录时维护者提的那一条）。
+
+- 以前 `/api/steward/*` 是两条**裸路由**：`webServer.register` 只负责挂 handler，
+  不做 Host/Origin 围栏、也不看浏览器登录态——宿主自己的 API 是在 `webserver/authorize`
+  那一层拦的，插件绕过它等于把「读规则、改规则」这两个口子敞在端口上。
+- 现在每个请求先过 `admissionOf()`：
+  - 宿主有 `connection.requestRejection(request)`（0.2.3 之前）就用它；
+  - 有 `connection.admit({method, headers, socket, url})`（0.2.3 起）也认，读 `{rejection}`；
+  - **校验自己抛异常时返回 403（fail closed）**，不返回 0——否则宿主的一个 bug 就变成裸奔。
+- `engines.dsh` 收紧到 `>=0.2.3`。本机实测的宿主是 `0.2.2-rc.5`，`connection.admit` 已在，
+  所以两个分支都验过；门槛按维护者的意见写。
+- 实测：从没有浏览器登录态的进程直接请求 `/api/steward/state`，返回 **401**；设置页（带登录态）正常。
+- 探测用的那一行会写进 `~/.dsh/steward-probe.log`：`admission: admit` / `requestRejection`，
+  以后出问题先看它。
+
 ## 0.11.0 — 2026-12-01
 
 **改名：`dsh-tool-scope` → `dsh-tool-steward`，工具 `tool_scope` → `tool_steward`。**
