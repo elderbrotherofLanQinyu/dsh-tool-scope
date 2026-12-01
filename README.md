@@ -96,8 +96,12 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 
 ## 配置
 
-规则写在 profile 的 `cordis.patch.yml` 里（也可以直接在设置页里改，存到
-`~/.dsh/steward.json`，两处以后者为准）：
+规则可以写在 profile 的 `cordis.patch.yml` 里，也可以直接在设置页里改——设置页存的是
+`<dsh home>/steward.json`（默认 `~/.dsh/steward.json`；`DSH_HOME` 指向别处时跟着走），两处以后者为准。
+
+> 注意粒度不同：`cordis.patch.yml` 是**每个 profile** 一份，而 `steward.json` 是**每个 DSH 家园**一份。
+> 一个家园下装了好几个 profile、且都启用了本插件时，设置页改的是**同一份**规则；想按 profile 区分，
+> 就把规则写进各自的 `cordis.patch.yml`。
 
 ```yaml
 - id: steward
