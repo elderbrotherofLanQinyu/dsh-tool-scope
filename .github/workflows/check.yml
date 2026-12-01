@@ -25,6 +25,8 @@ jobs:
             node --check "$f"
           done
 
+      - name: 单元测试
+        run: node --test tests/*.test.mjs
       - name: package.json 是合法 JSON，且 dsh.bundle 存在
         run: |
           node -e '
