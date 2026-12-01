@@ -61,11 +61,12 @@ profile 下的**每个**会话都可见——包括你随手开的、用来试�
 ## 环境要求
 
 - Node.js ≥ 20
-- DSH ≥ `0.2.3`（写在 `package.json` 的 `engines.dsh` 里；低于它的宿主会挡住安装，
-  别绕过——这个插件用的 `agent.ctx.tools.restrict` / `ctx.tools.view` 和客户端 bundle 都依赖那一版之后的接口）
+- DSH ≥ `0.2.2-rc.5`（写在 `package.json` 的 `engines.dsh` 里；低于它的宿主会挡住安装，
+  别绕过——这个插件用的 `agent.ctx.tools.restrict` / `ctx.tools.view`、`connection.admit`
+  和客户端 bundle 都依赖那一版之后的接口）
 
-开发时实际验过功能的是 `0.2.2-rc.5`（那版已经有 `connection.admit`）；安装门槛按维护者的意见
-定在 `0.2.3`，两者不一致是刻意的——功能面够用，但对外只按更靠后的下限承诺。
+`0.2.2-rc.5` 是写这一版时**能装到的最新宿主**，也是实测版本——门槛就定在它，不往更高的、还没发
+布的版本上写（`0.2.3` 一度写进过 `engines.dsh`，那等于谁都装不上，0.12.1 已改回）。
 
 ## 装上
 
@@ -228,6 +229,10 @@ Host/Origin 围栏和浏览器登录态都不看——宿主自己的 API 是在
 
 校验自己抛异常时**返回 403**（fail closed），不当作放行——否则宿主的一个 bug 就变成了裸奔。
 没有 `connection` 服务的宿主退回旧行为（直接放行），这一条是为了在精简组合里还能用。
+
+> 表里的「0.2.3」是宿主接口的分代说法。写这一版时 `0.2.3` **还没发布**，所以现在实际能遇到的
+> 宿主都走 `admit` 那一支；`requestRejection` 一支是按接口契约实现的，**没有在旧宿主上实测过**。
+> 真跑到旧宿主上时，先看日志那一行确认走的是哪支。
 
 出问题先看 `~/.dsh/steward-probe.log` 里的那一行：
 `[steward/api] admission: admit` 或 `… admission: requestRejection`——它告诉你这台宿主走的是哪一支。
