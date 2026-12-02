@@ -230,6 +230,20 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 
 配规则的时候用它自检，比开个会话再回头查日志快。
 
+## 设置页会留下判决回执
+
+每建一个会话，它就把这次判决记一条在内存里（最多 20 条），设置页「最近生效记录」照着列：
+
+```
+/home/me/code · 藏了 2 / 21 个工具
+/home/me/other · 藏了 0 / 18 个工具 · 被护栏拒绝（超过上限比例），一个都没藏
+/home/me/misc · 藏了 0 / 15 个工具 · 没找到：qq_sed
+```
+
+三种以前只写在日志里的情况，现在页面上就能看出来：**规则里的名字拼错了**（`没找到`）、
+**一次要藏的超过上限被护栏拒了**、**宿主根本没提供 `tools.view`**。后两种还会顶一条红字在
+页头——尤其最后一种：那不是"没规则"，是插件在这个宿主上根本不生效。
+
 ## 填工作区不用手打
 
 一级每条规则的输入框下面，列的是 **DSH 里真实存在的工作区**（带标题，点一下填进去）。
@@ -245,7 +259,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 
 ```
 [tool-steward] policy applied ["qq_send","memory_search"] to /home/me/code
-[tool-steward] REFUSED: would hide 18 of 21 tools in /home/me/other
+[tool-steward] REFUSED (ratio): would hide 18 of 21 tools in /home/me/other
 ```
 
 真的藏了东西的判决**一直记**；`verbose: false` 只是不再记「这个会话什么都没藏」那种行。
