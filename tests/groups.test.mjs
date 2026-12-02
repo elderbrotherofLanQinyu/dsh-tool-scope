@@ -30,7 +30,7 @@ writeFileSync(
   }),
 )
 
-const { apply, SELF_TOOL, overlappingTools, groupsOwning } = await import('../lib/index.js')
+const { apply, SELF_TOOL, overlappingTools, groupsOwning, groupToolHits } = await import('../lib/index.js')
 
 function harness() {
   const handlers = new Map()
@@ -140,4 +140,21 @@ test('二级工具没有删除或改名这两个动作', async () => {
   assert.deepEqual(actions.sort(), ['group-add', 'hide', 'show', 'status'])
   assert.equal(tool.parameters.properties.action.enum.includes('group-remove'), false)
   assert.equal(tool.parameters.properties.action.enum.includes('group-rename'), false)
+})
+
+test('groupToolHits：按这台机器真实有的工具数，0 就是死组', () => {
+  const groups = [
+    { id: 'qq', label: 'QQ 桥接', patterns: ['qq_*'] },
+    { id: 'memory', label: '长期记忆', patterns: ['memory_*'] },
+    { id: 'bili', label: 'B 站通道', patterns: ['bili_*'] },
+  ]
+  const hits = groupToolHits(KNOWN, groups)
+  assert.equal(hits.qq, 2)
+  assert.equal(hits.memory, 2)
+  assert.equal(hits.bili, 0)
+})
+
+test('groupToolHits：没有工具清单时全是 0，但不会报错', () => {
+  const hits = groupToolHits([], [{ id: 'x', label: 'X', patterns: ['qq_*'] }])
+  assert.equal(hits.x, 0)
 })
