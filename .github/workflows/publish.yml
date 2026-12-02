@@ -1,0 +1,50 @@
+name: publish
+
+# 发版走「可信发布」：GitHub Actions 用 OIDC 直接向 npm 认证，不需要令牌、不需要验证码。
+# 前提：在 npm 的包设置里把这个仓库绑成 Trusted Publisher（见 README 的「发版」一节）。
+#
+# 触发方式：推一个 v* 的 tag。
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write      # 这一行是可信发布的关键：换 OIDC 令牌用
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+
+      # 可信发布需要 npm >= 11.5，runner 自带的版本可能更旧
+      - name: 升级 npm
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: 跑测试（零依赖，只用 node 内置）
+        run: node --test tests/*.test.mjs
+
+      - name: 版本与 tag 必须一致
+        run: |
+          node -e '
+            const v = require("./package.json").version;
+            const tag = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            if (v !== tag) {
+              console.error(`package.json 是 ${v}，tag 是 ${tag} —— 两边不一致就不发`);
+              process.exit(1);
+            }
+            console.log("版本一致：" + v);
+          '
+
+      - name: 发布
+        run: npm publish --access public --provenance
