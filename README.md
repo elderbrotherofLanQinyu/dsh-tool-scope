@@ -1,4 +1,4 @@
-# dsh-tool-steward（插件管家）
+# dsh-tool-steward（插件和功能管家）
 
 [![check](https://github.com/elderbrotherofLanQinyu/dsh-tool-steward/actions/workflows/check.yml/badge.svg)](https://github.com/elderbrotherofLanQinyu/dsh-tool-steward/actions/workflows/check.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-2e7a58.svg)](LICENSE)
@@ -25,7 +25,7 @@
 profile 下的**每个**会话都可见——包括你随手开的、用来试别的工作区的、甚至别的 agent 跑的那个。
 
 结果是：一个只是在改代码的会话，手里也握着 QQ 插件、长期记忆插件、浏览器插件。
-插件管家让人来决定：**哪个工作区能看见哪个插件。**
+插件和功能管家让人来决定：**哪个工作区能看见哪个插件。**
 
 ![同一个 profile，两副工具表：插件挂在 profile 上，能不能看见挂在工作区上](assets/readme/hero.png)
 
@@ -33,7 +33,7 @@ profile 下的**每个**会话都可见——包括你随手开的、用来试�
 
 **一、装了一整套「全家桶」的人。** 像大肥鱼那套，一次十几个插件，个个都有用，你不想卸载任何一个。
 但它们对每个会话都全开：一个改 CSS 的会话，也能发 QQ、往长期记忆里写一条、替你点网页上的按钮。
-插件管家让这些插件**只出现在该出现的工作区**——插件照装照跑，能不能看见按工作区定。
+插件和功能管家让这些插件**只出现在该出现的工作区**——插件照装照跑，能不能看见按工作区定。
 
 **二、插件多、工作区杂的人。** 几十个插件、七八个工作区（写代码的、写稿的、跑数据的、
 跟人聊天的），工具表长到模型开始选错手：该 `read` 的地方它去调浏览器，该安静干活的地方它
@@ -47,13 +47,19 @@ profile 下的**每个**会话都可见——包括你随手开的、用来试�
 名字里还带着 tool，是因为 DSH 那一层开关就叫工具、包名和接口前缀又动不了——原因在
 「名字上的一点混乱」那一节，这里先说结论：**面向人的单位是插件，面向宿主的单位是工具。**
 
+## 能用在哪些地方
+
+- **插件专用。** 长期记忆、QQ 桥、浏览器这类插件，只留给指定的工作区；别的会话里它们根本不出现。
+- **多元办公与编程。** 一个 profile 里几十个插件、工作区又杂，工具表长到模型开始选错。按工作区裁掉用不上的那部分，减少插件之间的干扰。
+- **功能取舍。** 插件是整装的，功能不是。一个插件常带着七八个工具，你只要其中两个，就把另外六个屏蔽掉——插件本身不用卸载。
+
 ## 30 秒上手
 
 ```bash
 # 装（会先按 engines.dsh 检查你的 DSH 版本）
 dsh plugin --profile <你的 profile> add dsh-tool-steward
 
-# 重启 dsh web，然后：设置 → 插件管家 → 加一条规则
+# 重启 dsh web，然后：设置 → 插件和功能管家 → 加一条规则
 #   工作区：D:\work\api        不许看见：QQ 插件（qq_*）、记忆插件（memory_*）
 #   工作区：D:\life            不许看见：命令行（bash）、写文件（write）
 ```
@@ -147,7 +153,7 @@ DSH 留给外面的开关只有一层：**工具**（tool）能不能被某个�
 dsh plugin --profile <profile> add dsh-tool-steward
 ```
 
-装完重启 DSH。设置页里会出现一栏「插件管家」。
+装完重启 DSH。设置页里会出现一栏「插件和功能管家」。
 
 **方式二：在界面里装（Desktop / Web 都行，不需要命令行）**
 
@@ -156,7 +162,7 @@ git clone https://github.com/elderbrotherofLanQinyu/dsh-tool-steward
 ```
 
 然后侧边栏「插件」→「添加插件」→ 选这个目录 → 装完重启 DSH。
-设置页里会出现一栏「插件管家」。
+设置页里会出现一栏「插件和功能管家」。
 
 **方式三：命令行，从 GitHub 装（会先按 engines.dsh 检查你的 DSH 版本）**
 
