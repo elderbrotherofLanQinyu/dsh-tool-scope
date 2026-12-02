@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-steward",
-  "version": "0.12.6",
+  "version": "0.12.7",
   "description": "Per-workspace plugin isolation for DeepSeek Harness: keep the plugins installed, then decide which workspaces may see which plugin (mechanism: hiding that plugin's tools). Subtract-only. · 插件照装，插件按工作区分家：按工作区决定哪个工作区能看见哪个插件；收的是功能，隔离的是插件，只做减法。",
   "license": "MIT",
   "author": {
