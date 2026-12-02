@@ -211,6 +211,10 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 
 **先命中先赢。** 规则按顺序匹配，第一条命中的生效。
 
+设置页里两块各自有保存按钮：**一级**（规则 + 组 + 两个开关）和**二级**（AI 自己能动的范围）。
+存一段不会动另一段——保存走的是 `/api/steward/save` 的分段形式，请求体里带哪些字段就只改哪些，
+没带的沿用现状态；返回里的 `saved` 说明这次到底存了哪几段。
+
 ### 分组：一组工具一个名字
 
 出厂**没有任何分组**——别人装的插件跟你不一样，预设一堆组只会让人以为插件在乱猜。
@@ -245,15 +249,24 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 这条权的意义：主人管的是「哪些工具不许出现」，会话自己管的是「我这一趟用不着哪些」——
 两层都只减不加，合起来就是 `Restrict = min(主人的规则, 会话自己的选择)`。
 
-### 三级：只能往组里加，不能删
+### 三级：能往里加，不能删
 
-组是名单的零件——同一个功能落在两个组里，两条规则就会互相拆台；而“能从组里删”等于“能绕过主人的名单”。
-所以这一层的权限只开一半：
+组是名单的零件——同一个功能落在两个组里，两条规则就会互相拆台；而"能删"等于"能绕过主人的名单"。
+所以这一层的权限只开一半：**能加，不能减**。
 
-- **能加**：`tool_steward` 可以带 `action: group-add`，把工具加进**已有的**组。加进去只会收得更紧，不会放出任何东西。
-- **不能新建组、不能改名、不能从组里删**。工具的动作只有 `status` / `hide` / `show` / `group-add` 四个，没有第五个。
+- **往组里加**：`action: group-add`，把工具加进**已有的**组。加进去只会收得更紧，不会放出任何东西。
+- **往一级规则里加**：`action: rule-add`，带 `workspace` + `groups` / `hide`。同样只加不减：
+  只能引用已有的组，只能往后追加，不改顺序、不改已有条目的工作区、不删任何东西。
+- **为什么给它这条路**：没有正门的时候，agent 想让某个工作区收得更紧，唯一的办法是去改
+  `~/.dsh/steward.json` 再把插件关一次开一次——那等于绕过设置页。现在它有了只能加的正门，不必撬窗。
+- **不新建组、不改名、不删、不改顺序**。工具的动作只有 `status` / `hide` / `show` / `group-add` /
+  `rule-add` 五个，没有第六个。
+- **会躲开"加了也不生效"**：工作区已经被前面的规则接住时，`rule-add` 直接拒绝并说明原因——
+  先命中先生效，后面再加一条永远不会被用到，加进去只会让人以为加了。
 - **一个工具只能在一个组里**：已经在别的组里的名字，`group-add` 会拒绝并点出是哪个组；
   设置页保存时也会拦一次，不让同一个功能同时属于两个组。
+
+这一层仍然受 `selfService.enabled` 开关控制；主人不开，agent 连加都加不了。
 
 ### 外部能力面板（可选）
 
@@ -288,12 +301,18 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 ```
 /home/me/code · 藏了 2 / 21 个工具
 /home/me/other · 藏了 0 / 18 个工具 · 被护栏拒绝（超过上限比例），一个都没藏
-/home/me/misc · 藏了 0 / 15 个工具 · 没找到：qq_sed
+/home/me/misc · 藏了 0 / 15 个工具 · 现在没有这些名字：qq_sed
+/home/me/bot · 藏了 0 / 15 个工具 · 还没加载、出现就补上：reminder_*
+/home/me/bot · 晚到补上 2 个：reminder_create, reminder_list
 ```
 
-三种以前只写在日志里的情况，现在页面上就能看出来：**规则里的名字拼错了**（`没找到`）、
-**一次要藏的超过上限被护栏拒了**、**宿主根本没提供 `tools.view`**。后两种还会顶一条红字在
-页头——尤其最后一种：那不是"没规则"，是插件在这个宿主上根本不生效。
+三种以前只写在日志里的情况，现在页面上就能看出来：**规则里的名字对不上**、**一次要藏的超过上限被护栏拒了**、
+**宿主根本没提供 `tools.view`**。后两种还会顶一条红字在页头——尤其最后一种：那不是"没规则"，是插件在这个宿主上根本不生效。
+
+最后两行是同一件事的两半：**「现在没有这些名字」**是裸名字对不上（拼错，或者插件没装），
+**「还没加载、出现就补上」**是带通配符的一族此刻还没注册进来——不是写错。后者会在建会话后
+2 秒和 8 秒各复查一次，真的出现了就补进限制里（只补不撤，照样过 `maxHideRatio` 护栏），
+补上时页面多记一条「晚到补上」。
 
 ## 填工作区不用手打
 
@@ -311,10 +330,17 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 ```
 [tool-steward] policy applied ["qq_send","memory_search"] to /home/me/code
 [tool-steward] REFUSED (ratio): would hide 18 of 21 tools in /home/me/other
+[tool-steward] rule names nothing on this machine: ["qq_sed"] cwd= /home/me/misc
+[tool-steward] not registered yet: ["reminder_*"] cwd= /home/me/bot — will recheck
+[tool-steward] late register: ["reminder_create","reminder_list"] → applied in /home/me/bot (2000ms)
 ```
 
 真的藏了东西的判决**一直记**；`verbose: false` 只是不再记「这个会话什么都没藏」那种行。
 判断「规则到底生没生效」看这个文件，比看界面准。
+
+`rule names nothing on this machine` 和 `not registered yet` 是两件事：前者是裸名字对不上
+（拼错、插件没装），后者是通配符那一族还没注册进来——后面会跟两次复查，真出现了就补一行
+`late register`。
 
 ## 名字上的一点混乱（说明）
 
@@ -361,7 +387,11 @@ Host/Origin 围栏和浏览器登录态都不看——宿主自己的 API 是在
 - 装法如果是 `link:`（真实源码在工作区里），插件**不能 import 别的包**——裸模块名会从
   工作区往上找，找不到 profile 的 `node_modules`。所以这里只用 Node 内置模块，配置也只用
   纯对象，不依赖 schemastery。
-- 对手动改 `~/.dsh/steward.json` 没有防护——那份文件就是主人自己的。
+- 对手动改 `~/.dsh/steward.json` 没有防护——那份文件就是主人自己的。测试里也确实见过
+  agent 绕开设置页直接改它：现在有了 `rule-add`（只能加），那条歪路至少不再必要；
+  但**真要拦住有文件权限的东西，靠的是文件权限本身**，不是这个插件。
+- 规则只在**建会话那一刻**判一次，晚一格注册进来的工具靠 2 秒 / 8 秒两次复查补上；
+  比 8 秒还晚的插件工具，这一趟就漏了（下一个会话会正常拦）。
 
 ## 开发
 

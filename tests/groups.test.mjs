@@ -137,9 +137,12 @@ test('group-add：组不存在就拒绝，绝不新建组', async () => {
 test('二级工具没有删除或改名这两个动作', async () => {
   const { tool } = harness()
   const actions = tool.parameters.properties.action.enum
-  assert.deepEqual(actions.sort(), ['group-add', 'hide', 'show', 'status'])
+  assert.deepEqual(actions.sort(), ['group-add', 'hide', 'rule-add', 'show', 'status'])
   assert.equal(tool.parameters.properties.action.enum.includes('group-remove'), false)
   assert.equal(tool.parameters.properties.action.enum.includes('group-rename'), false)
+  // 一级规则同理：只能加，没有删、没有改、没有排序
+  assert.equal(tool.parameters.properties.action.enum.includes('rule-remove'), false)
+  assert.equal(tool.parameters.properties.action.enum.includes('rule-set'), false)
 })
 
 test('groupToolHits：按这台机器真实有的工具数，0 就是死组', () => {
