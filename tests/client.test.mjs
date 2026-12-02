@@ -188,17 +188,40 @@ function buttons(tree) {
   return found
 }
 
+/** 把一段子树的文字全拼出来（不管挂在哪一层）。 */
+function textDeep(node) {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textDeep).join('')
+  if (node && typeof node === 'object') return textDeep(node.props?.children)
+  return ''
+}
+
+function descendants(node) {
+  const out = []
+  walk(node, (item) => out.push(item))
+  return out
+}
+
+function cardWith(tree, headline) {
+  return descendants(tree).find(
+    (node) => node.type === 'div'
+      && node.props?.className === 'stwd-card'
+      && textDeep(node).includes(headline),
+  )
+}
+
 function buttonByText(tree, label) {
   return buttons(tree).find((node) => node.props.children === label)
 }
 
-test('设置页能渲染出来，三个保存按钮各在各的位置', async () => {
+test('设置页能渲染出来，整页只有两个保存按钮', async () => {
   const { tree } = await mount()
   const labels = buttons(tree).map((node) => node.props.children)
   assert.ok(labels.includes('保存一级'), '一级要有自己的保存')
   assert.ok(labels.includes('保存二级'), '二级要有自己的保存')
-  // 一级那块 + 组那块，两个按钮同一个动作
-  assert.equal(labels.filter((one) => one === '保存一级').length, 2)
+  // 组和一级一起存，不再有自己的按钮；一级那个也只留一个
+  assert.equal(labels.filter((one) => one === '保存一级').length, 1)
+  assert.equal(labels.filter((one) => one === '保存二级').length, 1)
 })
 
 test('点「保存二级」只发 selfService，不碰规则和组', async () => {
@@ -234,4 +257,25 @@ test('回执把「还没加载」和「现在没有」分开写', async () => {
   assert.match(all, /现在没有这些名字：qq_sed/)
   assert.match(all, /还没加载、出现就补上：reminder_\*/)
   assert.match(all, /晚到补上 1 个：reminder_create/)
+})
+
+test('二级的保存按钮在内容末尾，不是钉在卡片底部的工具条', async () => {
+  const { tree } = await mount()
+  const card = cardWith(tree, '二级 · 工作区里的 AI 自己能调的范围')
+  assert.ok(card, '找不到二级那张卡')
+  // 没有 .stwd-foot：这一条就是"按钮跟着内容走、内容变长它跟着往下"
+  const foot = descendants(card).find(
+    (node) => typeof node.props?.className === 'string' && node.props.className.includes('stwd-foot'),
+  )
+  assert.equal(foot, undefined, '二级卡里不该再有底部工具条')
+  // 按钮确实在这张卡里
+  const button = descendants(card).find((node) => node.type === 'button' && node.props.children === '保存二级')
+  assert.ok(button, '二级卡里应该有保存按钮')
+
+  // 对照：一级那张卡还是底部工具条，按钮在那里
+  const primary = cardWith(tree, '一级 · 你定的上限')
+  const primaryFoot = descendants(primary).find(
+    (node) => typeof node.props?.className === 'string' && node.props.className.includes('stwd-foot'),
+  )
+  assert.ok(primaryFoot, '一级卡应该保留底部工具条')
 })
