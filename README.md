@@ -273,7 +273,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-tool-steward
 
 ## 填工作区不用手打
 
-一级每条规则的输入框下面，列的是 **DSH 里真实存在的工作区**（带标题，点一下填进去）。
+一级每条规则的输入框下面，列的是 **DSH 里现在有的工作区**（带标题，点一下填进去）。
 数据先问 DSH 的 `workspaceRegistry`，问不到就读 `<dsh home>/storages/workspace.json`——
 两条路都不通才显示为空。DSH 里没登记、但会话确实在某个目录跑过的，会作为补充列在后面。
 
