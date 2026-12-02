@@ -51,7 +51,7 @@ profile 下的**每个**会话都可见——包括你随手开的、用来试�
 
 ```bash
 # 装（会先按 engines.dsh 检查你的 DSH 版本）
-dsh plugin --profile <你的 profile> add github:elderbrotherofLanQinyu/dsh-tool-steward
+dsh plugin --profile <你的 profile> add dsh-tool-steward
 
 # 重启 dsh web，然后：设置 → 插件管家 → 加一条规则
 #   工作区：D:\work\api        不许看见：QQ 插件（qq_*）、记忆插件（memory_*）
@@ -141,7 +141,15 @@ DSH 留给外面的开关只有一层：**工具**（tool）能不能被某个�
 
 ## 装上
 
-**方式一：在界面里装（Desktop / Web 都行，不需要命令行）**
+**方式一：一行命令（从 npm 装，最快）**
+
+```bash
+dsh plugin --profile <profile> add dsh-tool-steward
+```
+
+装完重启 DSH。设置页里会出现一栏「插件管家」。
+
+**方式二：在界面里装（Desktop / Web 都行，不需要命令行）**
 
 ```bash
 git clone https://github.com/elderbrotherofLanQinyu/dsh-tool-steward
@@ -150,10 +158,10 @@ git clone https://github.com/elderbrotherofLanQinyu/dsh-tool-steward
 然后侧边栏「插件」→「添加插件」→ 选这个目录 → 装完重启 DSH。
 设置页里会出现一栏「插件管家」。
 
-**方式二：命令行（装了 `dsh` 命令行工具时）**
+**方式三：命令行，从 GitHub 装（会先按 engines.dsh 检查你的 DSH 版本）**
 
 ```bash
-# 从 GitHub 装（会先按 engines.dsh 检查你的 DSH 版本）
+# 从 GitHub 装
 dsh plugin --profile <profile> add github:elderbrotherofLanQinyu/dsh-tool-steward
 
 # 或者本地 link（改代码后即时生效，适合二次开发）
