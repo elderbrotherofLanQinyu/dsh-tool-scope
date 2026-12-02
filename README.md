@@ -1,6 +1,12 @@
 # dsh-tool-steward（插件管家）
 
 [![check](https://github.com/elderbrotherofLanQinyu/dsh-tool-steward/actions/workflows/check.yml/badge.svg)](https://github.com/elderbrotherofLanQinyu/dsh-tool-steward/actions/workflows/check.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-2e7a58.svg)](LICENSE)
+[![node](https://img.shields.io/badge/node-%3E%3D20-2e7a58.svg)](package.json)
+[![收录于 awesome-dsh-plugin](https://img.shields.io/badge/awesome--dsh--plugin-%E6%94%B6%E5%BD%95-2b6cb0.svg)](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/data/plugins/elderbrotherofLanQinyu__dsh-tool-steward.yml)
+
+> **一句话：** 插件照装，工具按工作区分家——同一个 profile 里，写代码的会话看不见你的 QQ 和记忆，
+> 聊天的会话看不见你的命令行。
 
 
 给 DeepSeek Harness 加一层「工具按工作区分家」的能力：同一个 profile 里装的插件，
@@ -12,11 +18,49 @@
 
 ## 它解决什么问题
 
-一个 DSH profile 里常常装着一整套插件：QQ 桥、长期记忆、表情包、远程会话。它们对这个
+一个 DSH profile 里常常装着一整套插件：QQ 桥、长期记忆、表情包、远程会话、浏览器。它们对这个
 profile 下的**每个**会话都可见——包括你随手开的、用来试别的工作区的、甚至别的 agent 跑的那个。
 
 结果是：一个只是在改代码的会话，手里也握着「往你的 QQ 发消息」「往你的记忆里写东西」
 这些工具。插件管家让人来决定：哪个工作区的会话，能看见哪些工具。
+
+![同一个 profile，两副工具表：插件挂在 profile 上，工具挂在会话上](assets/readme/hero.png)
+
+两种人最需要它：
+
+**一、装了一整套「全家桶」的人。** 像大肥鱼那套，一次十几个插件，个个都有用，你不想卸载任何一个。
+但它们把工具全塞给了每个会话：一个改 CSS 的会话，也能往你手机发消息、往长期记忆里写一条、
+替你点网页上的按钮。插件管家让这些手**只出现在该出现的工作区**——插件照装照跑，工具按工作区分。
+
+**二、插件多、工作区杂的人。** 几十个插件、七八个工作区（写代码的、写稿的、跑数据的、
+跟人聊天的），工具表长到模型开始选错手：该 `read` 的地方它去调浏览器，该安静干活的地方它
+顺手发了条消息。一个会话能看见的工具越少，它选错的概率越低——这不是洁癖，是**降噪**。
+
+还有一种人会在意它：**一台机器上跑好几个 agent、或者把机器借给别人用**。你没办法阻止别人
+在自己工作区里开会话，但你可以让那个会话一开始就看不见你的 QQ、你的记忆、你的浏览器。
+
+它管的**不是「插件装没装」**，是「这个会话配不配看见那只手」。名字容易误会，先把这句说在前面。
+
+## 30 秒上手
+
+```bash
+# 装（会先按 engines.dsh 检查你的 DSH 版本）
+dsh plugin --profile <你的 profile> add github:elderbrotherofLanQinyu/dsh-tool-steward
+
+# 重启 dsh web，然后：设置 → 插件管家 → 加一条规则
+#   工作区：D:\work\api        不许看见：qq_send, memory_save
+#   工作区：D:\life            不许看见：bash, write
+```
+
+规则是「第一条命中的生效」，顺序由上往下。写完之后开一个新会话就生效——已经开着的会话不动
+（它的工具表在创建那一刻就定了）。
+
+## 它不做什么
+
+- **不加权限。** 只 `deny`，从不 `allow`。一个会话没法靠它多拿到一只别人的手。
+- **不停插件。** 插件照旧是单例、后台照旧跑（QQ 桥还在收消息），只是某些会话看不见它的工具。
+- **不管别的 profile。** 规则是家园级的（`~/.dsh/steward.json`），同一个家园下所有 profile 共用一份。
+- **不改历史会话。** 只对创建时匹配上规则的会话生效，改规则不会回头动老会话。
 
 ## 它怎么做到的（原理）
 

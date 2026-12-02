@@ -1,9 +1,12 @@
 {
   "name": "dsh-tool-steward",
-  "version": "0.12.2",
-  "description": "Per-workspace tool gate for DeepSeek Harness: hide chosen plugin tools from sessions in the workspaces you do not allow. Subtract-only. · 按工作区决定哪些插件工具对哪个会话可见，只做减法。",
+  "version": "0.12.3",
+  "description": "Per-workspace tool gate for DeepSeek Harness: keep a plugin installed, but hide its tools from sessions in the workspaces you do not allow. Subtract-only. · 插件照装，工具按工作区分家：按工作区决定哪些插件工具对哪个会话可见，只做减法。",
   "license": "MIT",
-  "author": { "name": "蓝沁瑜 (Lan Qinyu)", "url": "https://github.com/elderbrotherofLanQinyu" },
+  "author": {
+    "name": "蓝沁瑜 (Lan Qinyu)",
+    "url": "https://github.com/elderbrotherofLanQinyu"
+  },
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.svg",
@@ -31,7 +34,12 @@
     "workspace",
     "tool-restriction",
     "tool-steward",
-    "插件管家"
+    "插件管家",
+    "workspace-isolation",
+    "multi-agent",
+    "safety",
+    "tool-visibility",
+    "工作区隔离"
   ],
   "scripts": {
     "test": "node --test tests/*.test.mjs"
